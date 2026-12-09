@@ -1,4 +1,3 @@
-
 customer_name = "Arjun"
 days_overdue = 5
 

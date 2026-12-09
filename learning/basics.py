@@ -1,4 +1,3 @@
-
 # Customer information
 
 customer_name = "Rahul"

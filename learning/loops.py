@@ -1,4 +1,3 @@
-
 customers = [
     {"name": "Rahul", "days_overdue": 0},
     {"name": "Arjun", "days_overdue": 15},
@@ -7,7 +6,6 @@ customers = [
 ]
 
 for customer in customers:
-
     print("\nCustomer:", customer["name"])
 
     if customer["days_overdue"] == 0:

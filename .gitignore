@@ -35,3 +35,9 @@ htmlcov/
 
 # Temporary files
 *.tmp
+# Virtual environments
+.venv/
+.venv313/
+
+# Tool caches
+.ruff_cache/
