@@ -28,3 +28,26 @@ def test_placebo_treatment_refutation():
 
     assert result is not None
     assert hasattr(result, "new_effect")
+
+
+def test_random_common_cause_refutation():
+    """Test that random common cause refutation runs successfully."""
+
+    data = generate_synthetic_bank_data(
+        n_customers=1000,
+        random_state=42,
+    )
+
+    model = build_causal_model(data)
+    estimate = estimate_causal_effect(model)
+
+    result = refute_causal_effect(
+        model,
+        estimate,
+        method_name="random_common_cause",
+        num_simulations=10,
+        random_state=42,
+    )
+
+    assert result is not None
+    assert hasattr(result, "new_effect")
