@@ -178,3 +178,96 @@ def test_heterogeneous_assignment_depends_on_financial_stress():
     )[0, 1]
 
     assert association > 0.05
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    ["moderate_heterogeneity", "high_heterogeneity_matched"],
+)
+def test_matched_scenarios_preserve_baseline_mean_ite(scenario):
+    baseline = generate_synthetic_bank_data(
+        n_customers=10000,
+        random_state=42,
+        scenario="baseline",
+    )
+
+    data = generate_synthetic_bank_data(
+        n_customers=10000,
+        random_state=42,
+        scenario=scenario,
+    )
+
+    assert np.isclose(
+        data["true_ite"].mean(),
+        baseline["true_ite"].mean(),
+        atol=1e-6,
+    )
+
+
+def test_matched_scenarios_have_ordered_heterogeneity():
+    baseline = generate_synthetic_bank_data(
+        n_customers=10000,
+        random_state=42,
+        scenario="baseline",
+    )
+
+    moderate = generate_synthetic_bank_data(
+        n_customers=10000,
+        random_state=42,
+        scenario="moderate_heterogeneity",
+    )
+
+    high = generate_synthetic_bank_data(
+        n_customers=10000,
+        random_state=42,
+        scenario="high_heterogeneity_matched",
+    )
+
+    assert moderate["true_ite"].std() < baseline["true_ite"].std()
+    assert high["true_ite"].std() > baseline["true_ite"].std()
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    ["moderate_heterogeneity", "high_heterogeneity_matched"],
+)
+def test_matched_scenarios_have_valid_treatment_probabilities(scenario):
+    data = generate_synthetic_bank_data(
+        n_customers=10000,
+        random_state=42,
+        scenario=scenario,
+    )
+
+    baseline_log_odds = (
+        1.0
+        - 0.035 * data["days_past_due"].to_numpy()
+        - 0.35 * data["prior_missed_payments"].to_numpy()
+        - 1.2 * data["credit_utilization"].to_numpy()
+        + 0.000015 * (data["monthly_income"].to_numpy() - 35000)
+        - 0.000002 * (data["outstanding_balance"].to_numpy() - 100000)
+    )
+
+    probability_control = 1 / (1 + np.exp(-baseline_log_odds))
+    probability_treatment = probability_control + data["true_ite"].to_numpy()
+
+    assert (data["true_ite"] > 0).all()
+    assert (probability_treatment > 0).all()
+    assert (probability_treatment < 1).all()
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    ["moderate_heterogeneity", "high_heterogeneity_matched"],
+)
+def test_new_scenarios_are_reproducible(scenario):
+    first = generate_synthetic_bank_data(
+        random_state=42,
+        scenario=scenario,
+    )
+
+    second = generate_synthetic_bank_data(
+        random_state=42,
+        scenario=scenario,
+    )
+
+    pd.testing.assert_frame_equal(first, second)

@@ -9,6 +9,8 @@ VALID_SCENARIOS = {
     "strong_heterogeneity",
     "constant_effect",
     "heterogeneous_assignment",
+    "moderate_heterogeneity",
+    "high_heterogeneity_matched",
 }
 
 
@@ -26,6 +28,10 @@ def generate_synthetic_bank_data(
         constant_effect: Constant effect on the probability scale.
         heterogeneous_assignment: Treatment depends on observed
             financial characteristics.
+        moderate_heterogeneity: Lower treatment-effect variation than
+            baseline, with a matched average treatment effect.
+        high_heterogeneity_matched: Greater treatment-effect variation
+            than baseline, with a matched average treatment effect.
 
     The true individual treatment effect is included for synthetic
     validation only. It must never be used as a model input feature.
@@ -99,6 +105,86 @@ def generate_synthetic_bank_data(
         probability_control = 0.90 * probability_control
         probability_treatment = probability_control + 0.05
 
+    elif scenario in {
+        "moderate_heterogeneity",
+        "high_heterogeneity_matched",
+    }:
+        # Reproduce the original baseline treatment effects for
+        # these exact customer characteristics.
+        baseline_treatment_log_odds = 0.25 + 0.75 * financial_stress
+
+        baseline_probability_treatment = 1 / (
+            1 + np.exp(-(baseline_log_odds + baseline_treatment_log_odds))
+        )
+
+        baseline_ite = baseline_probability_treatment - probability_control
+
+        target_ate = baseline_ite.mean()
+
+        # Standardize financial stress safely.
+        stress_std = financial_stress.std()
+
+        if stress_std <= np.finfo(float).eps:
+            # No measurable variation exists in this dataset.
+            standardized_stress = np.zeros_like(financial_stress)
+        else:
+            standardized_stress = (
+                financial_stress - financial_stress.mean()
+            ) / stress_std
+
+        # Exponentially vary individual effects according to
+        # standardized financial stress.
+        if scenario == "moderate_heterogeneity":
+            heterogeneity_strength = 0.25
+        else:
+            heterogeneity_strength = 0.50
+
+        weights = np.exp(heterogeneity_strength * standardized_stress)
+
+        # Keep treatment probabilities strictly below one.
+        maximum_ite = np.nextafter(1.0, 0.0) - probability_control
+
+        if maximum_ite.mean() <= target_ate:
+            raise ValueError(
+                "Unable to construct valid treatment probabilities "
+                "for this synthetic dataset."
+            )
+
+        # Calibrate the scale so the average ITE matches the baseline.
+        lower_scale = 0.0
+        upper_scale = target_ate / weights.mean()
+
+        while (
+            np.minimum(
+                upper_scale * weights,
+                maximum_ite,
+            ).mean()
+            < target_ate
+        ):
+            upper_scale *= 2
+
+        for _ in range(60):
+            candidate_scale = (lower_scale + upper_scale) / 2
+
+            candidate_ite = np.minimum(
+                candidate_scale * weights,
+                maximum_ite,
+            )
+
+            if candidate_ite.mean() < target_ate:
+                lower_scale = candidate_scale
+            else:
+                upper_scale = candidate_scale
+
+        calibrated_scale = (lower_scale + upper_scale) / 2
+
+        true_ite = np.minimum(
+            calibrated_scale * weights,
+            maximum_ite,
+        )
+
+        probability_treatment = probability_control + true_ite
+
     else:
         if scenario == "weak_effect":
             treatment_log_odds = 0.25 * (0.25 + 0.75 * financial_stress)
@@ -115,7 +201,11 @@ def generate_synthetic_bank_data(
         )
 
     # Ground-truth individual treatment effect.
-    true_ite = probability_treatment - probability_control
+    if scenario not in {
+        "moderate_heterogeneity",
+        "high_heterogeneity_matched",
+    }:
+        true_ite = probability_treatment - probability_control
 
     # Generate treatment assignment.
     if scenario == "heterogeneous_assignment":
