@@ -1,7 +1,11 @@
+import numpy as np
 import pandas as pd
 import pytest
 
-from causalbank.data.synthetic import generate_synthetic_bank_data
+from causalbank.data.synthetic import (
+    VALID_SCENARIOS,
+    generate_synthetic_bank_data,
+)
 
 
 def test_default_dataset_shape():
@@ -86,3 +90,91 @@ def test_invalid_customer_count(n_customers):
 def test_invalid_customer_count_type():
     with pytest.raises(TypeError):
         generate_synthetic_bank_data(n_customers=10.5)
+
+
+def test_all_supported_scenarios_generate_data():
+    for scenario in VALID_SCENARIOS:
+        data = generate_synthetic_bank_data(
+            n_customers=1000,
+            random_state=42,
+            scenario=scenario,
+        )
+
+        assert len(data) == 1000
+        assert data["treatment"].isin([0, 1]).all()
+        assert data["repaid_30d"].isin([0, 1]).all()
+
+
+def test_scenario_data_is_reproducible():
+    first = generate_synthetic_bank_data(
+        random_state=42,
+        scenario="weak_effect",
+    )
+    second = generate_synthetic_bank_data(
+        random_state=42,
+        scenario="weak_effect",
+    )
+
+    pd.testing.assert_frame_equal(first, second)
+
+
+def test_invalid_scenario_raises_value_error():
+    with pytest.raises(ValueError, match="Unknown scenario"):
+        generate_synthetic_bank_data(scenario="unknown")
+
+
+def test_invalid_scenario_type_raises_type_error():
+    with pytest.raises(TypeError, match="scenario must be a string"):
+        generate_synthetic_bank_data(scenario=123)
+
+
+def test_constant_effect_scenario_has_constant_ite():
+    data = generate_synthetic_bank_data(
+        n_customers=5000,
+        scenario="constant_effect",
+    )
+
+    assert np.allclose(data["true_ite"], 0.05)
+
+
+def test_weak_effect_is_smaller_than_baseline():
+    baseline = generate_synthetic_bank_data(
+        scenario="baseline",
+    )
+    weak = generate_synthetic_bank_data(
+        scenario="weak_effect",
+    )
+
+    assert weak["true_ite"].mean() < baseline["true_ite"].mean()
+
+
+def test_strong_heterogeneity_has_greater_ite_variation():
+    baseline = generate_synthetic_bank_data(
+        scenario="baseline",
+    )
+    strong = generate_synthetic_bank_data(
+        scenario="strong_heterogeneity",
+    )
+
+    assert strong["true_ite"].std() > baseline["true_ite"].std()
+
+
+def test_heterogeneous_assignment_depends_on_financial_stress():
+    data = generate_synthetic_bank_data(
+        n_customers=10000,
+        random_state=42,
+        scenario="heterogeneous_assignment",
+    )
+
+    financial_stress = (
+        0.40 * data["days_past_due"] / 90
+        + 0.30 * data["prior_missed_payments"] / 5
+        + 0.30 * data["credit_utilization"]
+    )
+
+    association = np.corrcoef(
+        data["treatment"],
+        financial_stress,
+    )[0, 1]
+
+    assert association > 0.05
