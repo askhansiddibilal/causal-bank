@@ -122,6 +122,14 @@ The model-targeting policy had a higher estimated value than random targeting in
 
 These findings indicate that the current T-Learner does not demonstrate reliable superiority over random targeting under the tested experimental conditions.
 
+### Figure 1 — Model targeting versus random targeting
+
+The forest plot displays the mean paired policy-value differences and their 95% cross-seed confidence intervals across all seven scenarios.
+
+![Figure 1: Model targeting versus random targeting](figures/figure_1_model_vs_random.png)
+
+[View or download Figure 1 (PDF)](figures/figure_1_model_vs_random.pdf)
+
 ## 6. Model targeting versus treating nobody
 
 A positive gain indicates that model targeting produces a higher estimated policy value than making no interventions.
@@ -145,6 +153,14 @@ The top-30% model-targeting policy therefore has a positive estimated policy-val
 The largest mean gain occurs in the strong-heterogeneity scenario.
 
 These results support the usefulness of evaluating intervention policies against a no-intervention baseline. They do not, by themselves, establish that machine-learning targeting is better than random targeting.
+
+### Figure 2 — Model targeting versus no intervention
+
+The forest plot shows the estimated policy-value advantage of model targeting over the no-intervention policy.
+
+![Figure 2: Model targeting versus no intervention](figures/figure_2_model_vs_no_intervention.png)
+
+[View or download Figure 2 (PDF)](figures/figure_2_model_vs_no_intervention.pdf)
 
 ## 7. Model targeting versus treating everybody
 
@@ -174,6 +190,16 @@ However, these policies do not operate under the same intervention capacity:
 Therefore, this comparison is a useful reference but not an equal-capacity targeting comparison.
 
 A future study should incorporate intervention costs, capacity constraints, and customer-level consequences before interpreting this result as an operational recommendation.
+
+### Figure 3 — Model targeting versus treat-all
+
+The forest plot displays the policy-value difference between the top-30% model-targeting policy and the treat-all policy.
+
+**Important:** The comparison uses different intervention capacities: 30% for model targeting and 100% for treat-all.
+
+![Figure 3: Model targeting versus treat-all](figures/figure_3_model_vs_treat_all.png)
+
+[View or download Figure 3 (PDF)](figures/figure_3_model_vs_treat_all.pdf)
 
 ## 8. Individual treatment-effect prediction
 
@@ -249,11 +275,31 @@ The evaluation implementation is:
 
 `examples/evaluate_scenario_multiseed.py`
 
+The publication figure-generation implementation is:
+
+`examples/create_publication_figures.py`
+
+The generated publication figures are:
+
+| Figure | PNG | PDF |
+|---|---|---|
+| Model versus random | `figure_1_model_vs_random.png` | `figure_1_model_vs_random.pdf` |
+| Model versus no intervention | `figure_2_model_vs_no_intervention.png` | `figure_2_model_vs_no_intervention.pdf` |
+| Model versus treat-all | `figure_3_model_vs_treat_all.png` | `figure_3_model_vs_treat_all.pdf` |
+
+All six figure files are stored in `research/figures/`.
+
+To regenerate all six figures from the aggregated results, run:
+
+```bash
+python examples/create_publication_figures.py
+```
+
 The project test suite currently reports:
 
 `64 passed`
 
-The project-wide Ruff lint check also passes.
+The project-wide Ruff lint and formatting checks also pass.
 
 ## 12. Conclusion
 
