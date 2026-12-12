@@ -1,3 +1,4 @@
+
 [build-system]
 requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
@@ -27,9 +28,21 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Artificial Intelligence"
 ]
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.0",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "dowhy>=0.14",
+]
 
+[project.optional-dependencies]
+research = [
+    "matplotlib>=3.9",
+]
 [tool.setuptools.packages.find]
 include = ["causalbank*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
@@ -41,6 +54,7 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
