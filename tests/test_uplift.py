@@ -99,3 +99,73 @@ def test_t_learner_rejects_invalid_treatment():
 
     with pytest.raises(ValueError):
         model.fit(X, treatment, y)
+
+
+def test_t_learner_rejects_missing_features():
+    """Test that missing feature values are rejected."""
+
+    X, treatment, y = prepare_data()
+    X = X.copy()
+    X.iloc[0, 0] = np.nan
+
+    model = TLearner()
+
+    with pytest.raises(ValueError):
+        model.fit(X, treatment, y)
+
+
+@pytest.mark.parametrize("treatment_value", [0, 1])
+def test_t_learner_rejects_missing_treatment_group(treatment_value):
+    """Test that training requires both treatment groups."""
+
+    X, treatment, y = prepare_data()
+    treatment = pd.Series(
+        np.full(len(treatment), treatment_value),
+        index=treatment.index,
+    )
+
+    model = TLearner()
+
+    with pytest.raises(ValueError):
+        model.fit(X, treatment, y)
+
+
+def test_t_learner_rejects_invalid_outcome():
+    """Test that invalid outcome values are rejected."""
+
+    X, treatment, y = prepare_data()
+    y = y.copy()
+    y.iloc[0] = 2
+
+    model = TLearner()
+
+    with pytest.raises(ValueError):
+        model.fit(X, treatment, y)
+
+
+def test_t_learner_rejects_single_class_in_outcome_group():
+    """Test that each treatment group must contain both outcome classes."""
+
+    X, treatment, y = prepare_data()
+    y = pd.Series(np.zeros(len(y)), index=y.index)
+
+    model = TLearner()
+
+    with pytest.raises(ValueError):
+        model.fit(X, treatment, y)
+
+
+def test_prediction_rejects_mismatched_features():
+    """Test that prediction rejects unexpected feature columns."""
+
+    X, treatment, y = prepare_data()
+
+    model = TLearner()
+    model.fit(X, treatment, y)
+
+    mismatched_X = X.rename(
+        columns={"monthly_income": "different_feature"}
+    )
+
+    with pytest.raises(ValueError):
+        model.predict_potential_outcomes(mismatched_X)
