@@ -644,4 +644,4 @@ Rosenbaum, P. R., & Rubin, D. B. (1983). The central role of the propensity scor
 
 Rubin, D. B. (1974). Estimating causal effects of treatments in randomized and nonrandomized studies. *Journal of Educational Psychology, 66*(5), 688–701.
 
-Sharma, A., Kiciman, E., et al. (2019). DoWhy: An end-to-end library for causal inference. *arXiv preprint arXiv:2011.04216*.
+Sharma, A., & Kiciman, E. (2020). DoWhy: An end-to-end library for causal inference. *arXiv preprint arXiv:2011.04216*.
