@@ -1,8 +1,7 @@
 """CAUSAL-BANK interactive decision-support dashboard."""
 
-
-import sys  # noqa: E402
-from pathlib import Path  # noqa: E402
+import sys
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -40,7 +39,6 @@ SCENARIOS = [
     "high_heterogeneity_matched",
 ]
 
-
 st.set_page_config(
     page_title="CAUSAL-BANK | Decision Intelligence",
     page_icon="◈",
@@ -48,61 +46,197 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# ============================================================
+# INSTITUTIONAL DARK DESIGN SYSTEM
+# ============================================================
+
 st.markdown(
     """
     <style>
+    :root {
+        --bg-main: #090d12;
+        --bg-sidebar: #0d131b;
+        --bg-card: #111a24;
+        --border: #233140;
+        --border-soft: #1b2936;
+        --text-primary: #edf2f7;
+        --text-secondary: #94a3b2;
+        --text-muted: #647587;
+        --accent: #39b98a;
+        --positive: #48c99a;
+    }
+
     .stApp {
-        background-color: #0b0f19;
-        color: #e5e7eb;
+        background: var(--bg-main);
+        color: var(--text-primary);
     }
+
+    [data-testid="stHeader"] {
+        background: #090d12;
+    }
+
+    .main .block-container {
+        max-width: 1500px;
+        padding-top: 2.2rem;
+        padding-bottom: 3rem;
+    }
+
+    /* Sidebar */
     [data-testid="stSidebar"] {
-        background-color: #111827;
-        border-right: 1px solid #263244;
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border);
     }
+
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3 {
+        color: var(--text-primary);
+    }
+
+    [data-testid="stSidebar"] label {
+        color: var(--text-secondary) !important;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+        color: var(--text-primary) !important;
+        letter-spacing: -0.5px;
+    }
+
+    p, li {
+        color: var(--text-secondary);
+    }
+
+    [data-testid="stCaptionContainer"] {
+        color: var(--text-muted);
+    }
+
+    /* KPI cards */
     [data-testid="stMetric"] {
-        background-color: #151e2e;
-        border: 1px solid #29364a;
-        padding: 18px;
-        border-radius: 10px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 20px 21px;
+        min-height: 112px;
     }
+
     [data-testid="stMetricLabel"] {
-        color: #9ca3af;
+        color: var(--text-secondary) !important;
+        font-size: 0.78rem;
     }
+
     [data-testid="stMetricValue"] {
-        color: #f3f4f6;
+        color: var(--text-primary) !important;
+        font-size: 1.75rem;
+        font-weight: 650;
     }
-    h1, h2, h3 {
-        color: #f3f4f6;
-    }
+
+    /* Executive header */
     .hero {
-        padding: 25px 28px;
-        background: linear-gradient(120deg, #17243a, #111827);
-        border: 1px solid #29364a;
-        border-radius: 14px;
+        padding: 28px 30px;
+        background: #101923;
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
         margin-bottom: 25px;
     }
+
     .hero-label {
-        color: #60a5fa;
-        font-size: 12px;
-        letter-spacing: 3px;
-        font-weight: 700;
+        color: var(--accent);
+        font-size: 0.72rem;
+        letter-spacing: 2.5px;
+        font-weight: 750;
+        margin-bottom: 13px;
     }
+
+    .hero h1 {
+        color: var(--text-primary);
+        font-size: 2rem;
+        margin-bottom: 9px;
+    }
+
     .hero-subtitle {
-        color: #9ca3af;
-        font-size: 15px;
+        color: var(--text-secondary);
+        font-size: 0.92rem;
+        line-height: 1.6;
     }
+
+    /* Layout */
+    [data-testid="stHorizontalBlock"] {
+        gap: 1rem;
+    }
+
+    hr {
+        border-color: var(--border-soft) !important;
+        margin-top: 1.8rem;
+        margin-bottom: 1.8rem;
+    }
+
+    /* Research notice */
     .notice {
-        background: #17243a;
-        border-left: 3px solid #60a5fa;
-        padding: 12px 16px;
-        border-radius: 5px;
-        color: #cbd5e1;
-        font-size: 13px;
+        background: #101d1c;
+        border: 1px solid #24483e;
+        border-left: 3px solid var(--accent);
+        padding: 15px 18px;
+        border-radius: 6px;
+        color: #c5d8d0;
+        font-size: 0.83rem;
+        line-height: 1.6;
+    }
+
+    .notice strong {
+        color: var(--positive);
+    }
+
+    /* Data tables */
+    [data-testid="stDataFrame"] {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    /* Buttons */
+    .stButton > button {
+        background: #173b31;
+        color: #d8f5e9;
+        border: 1px solid #285a49;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    .stButton > button:hover {
+        background: #205442;
+        border-color: var(--accent);
+        color: white;
+    }
+
+    /* Selectors */
+    [data-baseweb="select"] > div,
+    [data-baseweb="input"] > div {
+        background: #111a24;
+        border-color: var(--border);
+    }
+
+    /* Charts */
+    [data-testid="stVegaLiteChart"],
+    [data-testid="stArrowVegaLiteChart"] {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    .stMainBlockContainer {
+        padding-bottom: 3rem;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+# ============================================================
+# DATA GENERATION AND MODEL TRAINING
+# ============================================================
 
 
 @st.cache_data(show_spinner=False)
@@ -133,22 +267,19 @@ def train_model(n_customers, seed, scenario):
         train_data["repaid_30d"],
     )
 
-    predictions = model.predict_potential_outcomes(
-        test_data[FEATURES]
-    )
+    predictions = model.predict_potential_outcomes(test_data[FEATURES])
 
     results = test_data.copy()
     results["predicted_control"] = predictions["mu_0"]
     results["predicted_intervention"] = predictions["mu_1"]
-    results["predicted_uplift"] = (
-        predictions["mu_1"] - predictions["mu_0"]
-    )
+    results["predicted_uplift"] = predictions["mu_1"] - predictions["mu_0"]
 
     # Ground truth is used only for synthetic holdout evaluation.
     mae = mean_absolute_error(
         results["true_ite"],
         results["predicted_uplift"],
     )
+
     rmse = np.sqrt(
         mean_squared_error(
             results["true_ite"],
@@ -159,7 +290,10 @@ def train_model(n_customers, seed, scenario):
     return results, mae, rmse, len(train_data)
 
 
-# Sidebar controls
+# ============================================================
+# SIDEBAR CONFIGURATION
+# ============================================================
+
 st.sidebar.markdown("## ◈ CAUSAL-BANK")
 st.sidebar.caption("RESEARCH & DECISION INTELLIGENCE")
 st.sidebar.divider()
@@ -204,7 +338,10 @@ st.sidebar.caption("CAUSAL-BANK v0.1.0")
 st.sidebar.caption("Synthetic data only")
 
 
-# Main header
+# ============================================================
+# MAIN HEADER
+# ============================================================
+
 st.markdown(
     """
     <div class="hero">
@@ -243,7 +380,10 @@ with st.spinner("Preparing synthetic experiment and fitting model..."):
 test_size = len(results)
 
 
-# Targeting policy
+# ============================================================
+# TARGETING POLICY
+# ============================================================
+
 target_count = max(
     1,
     int(np.ceil(test_size * targeting_fraction / 100)),
@@ -262,11 +402,12 @@ ranked.iloc[
 
 targeted = ranked.loc[ranked["targeted"]].copy()
 
-# Doubly robust policy evaluation on held-out test observations.
 
-potential_outcomes = results[
-    ["predicted_control", "predicted_intervention"]
-].rename(
+# ============================================================
+# DOUBLY ROBUST POLICY EVALUATION
+# ============================================================
+
+potential_outcomes = results[["predicted_control", "predicted_intervention"]].rename(
     columns={
         "predicted_control": "mu_0",
         "predicted_intervention": "mu_1",
@@ -276,13 +417,15 @@ potential_outcomes = results[
 test_propensity = calculate_propensity(results, scenario)
 
 model_policy = np.zeros(test_size, dtype=int)
-model_policy[
-    np.argsort(results["predicted_uplift"].to_numpy())[-target_count:]
-] = 1
+model_policy[np.argsort(results["predicted_uplift"].to_numpy())[-target_count:]] = 1
 
 random_policy = np.zeros(test_size, dtype=int)
 rng = np.random.default_rng(int(seed) + 1_000_003)
-random_indices = rng.choice(test_size, size=target_count, replace=False)
+random_indices = rng.choice(
+    test_size,
+    size=target_count,
+    replace=False,
+)
 random_policy[random_indices] = 1
 
 none_policy = np.zeros(test_size, dtype=int)
@@ -323,7 +466,10 @@ paired_comparisons = {
 }
 
 
-# Key metrics
+# ============================================================
+# EXPERIMENT OVERVIEW
+# ============================================================
+
 st.markdown("### Experiment overview")
 
 col1, col2, col3, col4 = st.columns(4)
@@ -366,7 +512,11 @@ st.caption(
 
 st.divider()
 
-# Uplift analysis
+
+# ============================================================
+# TREATMENT-EFFECT ANALYSIS
+# ============================================================
+
 st.markdown("### Treatment-effect analysis")
 
 left, right = st.columns(2)
@@ -395,9 +545,7 @@ with right:
     probability_data = pd.DataFrame(
         {
             "No intervention": results["predicted_control"].mean(),
-            "Supportive intervention": (
-                results["predicted_intervention"].mean()
-            ),
+            "Supportive intervention": (results["predicted_intervention"].mean()),
         },
         index=["Average predicted probability"],
     )
@@ -406,7 +554,11 @@ with right:
 
 st.divider()
 
-# Targeting analysis
+
+# ============================================================
+# INTERVENTION TARGETING
+# ============================================================
+
 st.markdown("### Intervention targeting")
 
 target1, target2, target3 = st.columns(3)
@@ -448,33 +600,41 @@ st.dataframe(
     hide_index=True,
     column_config={
         "monthly_income": st.column_config.NumberColumn(
-            "Monthly income", format="₹%.2f"
+            "Monthly income",
+            format="₹%.2f",
         ),
         "outstanding_balance": st.column_config.NumberColumn(
-            "Outstanding balance", format="₹%.2f"
+            "Outstanding balance",
+            format="₹%.2f",
         ),
         "credit_utilization": st.column_config.NumberColumn(
-            "Credit utilization", format="%.3f"
+            "Credit utilization",
+            format="%.3f",
         ),
         "predicted_control": st.column_config.NumberColumn(
-            "Predicted repayment — control", format="%.3f"
+            "Predicted repayment — control",
+            format="%.3f",
         ),
         "predicted_intervention": st.column_config.NumberColumn(
-            "Predicted repayment — intervention", format="%.3f"
+            "Predicted repayment — intervention",
+            format="%.3f",
         ),
         "predicted_uplift": st.column_config.NumberColumn(
-            "Predicted uplift", format="%.4f"
+            "Predicted uplift",
+            format="%.4f",
         ),
     },
 )
 
 st.divider()
 
-# Customer-level exploration
 
-# Doubly robust policy evaluation display
-st.divider()
+# ============================================================
+# DOUBLY ROBUST POLICY EVALUATION DISPLAY
+# ============================================================
+
 st.markdown("### Doubly robust policy evaluation")
+
 st.caption(
     "Policy values are estimated on held-out synthetic observations. "
     "Confidence intervals quantify customer-level estimation uncertainty."
@@ -483,13 +643,15 @@ st.caption(
 policy_rows = []
 
 for policy_name, stats in policy_stats.items():
-    policy_rows.append({
-        "Policy": policy_name,
-        "Intervention rate": f"{policies[policy_name].mean():.1%}",
-        "Estimated policy value": f"{stats['value']:.4f}",
-        "95% CI lower": f"{stats['ci_lower']:.4f}",
-        "95% CI upper": f"{stats['ci_upper']:.4f}",
-    })
+    policy_rows.append(
+        {
+            "Policy": policy_name,
+            "Intervention rate": f"{policies[policy_name].mean():.1%}",
+            "Estimated policy value": f"{stats['value']:.4f}",
+            "95% CI lower": f"{stats['ci_lower']:.4f}",
+            "95% CI upper": f"{stats['ci_upper']:.4f}",
+        }
+    )
 
 st.dataframe(
     pd.DataFrame(policy_rows),
@@ -498,6 +660,7 @@ st.dataframe(
 )
 
 st.markdown("#### Paired policy comparisons")
+
 st.caption(
     "Positive differences favour model targeting. "
     "The model and random policies use the same intervention capacity."
@@ -506,12 +669,14 @@ st.caption(
 comparison_rows = []
 
 for comparison_name, stats in paired_comparisons.items():
-    comparison_rows.append({
-        "Comparison": f"Model vs {comparison_name}",
-        "Value difference": f"{stats['value_difference']:.4f}",
-        "95% CI lower": f"{stats['ci_lower']:.4f}",
-        "95% CI upper": f"{stats['ci_upper']:.4f}",
-    })
+    comparison_rows.append(
+        {
+            "Comparison": f"Model vs {comparison_name}",
+            "Value difference": f"{stats['value_difference']:.4f}",
+            "95% CI lower": f"{stats['ci_lower']:.4f}",
+            "95% CI upper": f"{stats['ci_upper']:.4f}",
+        }
+    )
 
 st.dataframe(
     pd.DataFrame(comparison_rows),
@@ -543,6 +708,11 @@ st.caption(
     "intervention capacity. They are not equal-capacity comparisons."
 )
 
+
+# ============================================================
+# CUSTOMER-LEVEL EXPLORATION
+# ============================================================
+
 st.markdown("### Customer-level exploration")
 
 selected_customer = st.selectbox(
@@ -550,9 +720,7 @@ selected_customer = st.selectbox(
     ranked["customer_id"].tolist(),
 )
 
-customer = ranked.loc[
-    ranked["customer_id"] == selected_customer
-].iloc[0]
+customer = ranked.loc[ranked["customer_id"] == selected_customer].iloc[0]
 
 customer1, customer2, customer3 = st.columns(3)
 
@@ -578,29 +746,24 @@ details1, details2, details3 = st.columns(3)
 
 with details1:
     st.write(f"**Monthly income:** ₹{customer['monthly_income']:,.2f}")
-    st.write(
-        f"**Outstanding balance:** "
-        f"₹{customer['outstanding_balance']:,.2f}"
-    )
+    st.write(f"**Outstanding balance:** ₹{customer['outstanding_balance']:,.2f}")
 
 with details2:
     st.write(f"**Days past due:** {customer['days_past_due']}")
-    st.write(
-        f"**Previous missed payments:** "
-        f"{customer['prior_missed_payments']}"
-    )
+    st.write(f"**Previous missed payments:** {customer['prior_missed_payments']}")
 
 with details3:
+    st.write(f"**Credit utilization:** {customer['credit_utilization']:.1%}")
     st.write(
-        f"**Credit utilization:** "
-        f"{customer['credit_utilization']:.1%}"
-    )
-    st.write(
-        f"**Selected by targeting policy:** "
-        f"{'Yes' if customer['targeted'] else 'No'}"
+        f"**Selected by targeting policy:** {'Yes' if customer['targeted'] else 'No'}"
     )
 
 st.divider()
+
+
+# ============================================================
+# METHODOLOGICAL NOTES
+# ============================================================
 
 st.markdown("### Methodological notes")
 
@@ -619,6 +782,4 @@ st.markdown(
     """
 )
 
-st.caption(
-    "CAUSAL-BANK | Experimental research software | Synthetic data only"
-)
+st.caption("CAUSAL-BANK | Experimental research software | Synthetic data only")
