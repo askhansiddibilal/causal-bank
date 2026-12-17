@@ -1,8 +1,8 @@
-# CAUSAL-BANK
+# CAUSAL BANK
 
 ### Causal Inference, Experimentation and Uplift Modeling for Banking
 
-**CAUSAL-BANK** is an open-source research and software project focused on applying causal inference, controlled experimentation, and uplift modeling to supportive repayment interventions in banking and financial services.
+**CAUSAL BANK** is an open-source research and software project focused on applying causal inference, controlled experimentation, and uplift modeling to supportive repayment interventions in banking and financial services.
 
 The central research question is:
 
@@ -17,8 +17,8 @@ The project aims to develop a reusable Python library, reproducible research exp
 - Evaluate randomized experiments.
 - Develop uplift modeling techniques.
 - Estimate heterogeneous treatment effects.
-- Evaluate intervention-targeting policies.
-- Build an interactive decision-support application.
+- Evaluate intervention targeting policies.
+- Build an interactive decision support application.
 - Produce rigorous, reproducible academic research.
 
 ## Project Architecture
